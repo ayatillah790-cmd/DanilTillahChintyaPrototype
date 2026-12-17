@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIPK AHP — Hotel Terbaik Pekanbaru</title>
+<meta name="claude:search" content="Prototipe sistem pendukung keputusan metode AHP (Analytic Hierarchy Process) untuk memilih hotel terbaik di Pekanbaru dari 5 alternatif dan 6 kriteria. Pengguna mengubah skala Saaty pada matriks perbandingan berpasangan dan melihat bobot, uji konsistensi (CR) serta peringkat. Tampilan dashboard dengan sidebar, mirip aplikasi SPK akademik.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1b2430;--mut:#6a7381;--line:#e3ddd0;--nav:#14213d;--navi:#c9d3e8;--pri:#0f766e;--pri2:#ccfbf1;--gold:#b7791f;--gold2:#fdf1d6;--ok:#166534;--ok2:#dcfce7;--bad:#b42318;--bad2:#fee4e2;--cell:#faf8f3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d141f;--card:#152033;--ink:#e8edf5;--mut:#98a3b5;--line:#25324a;--nav:#0a101a;--pri:#2dd4bf;--pri2:#0f3b38;--gold:#f6ad55;--gold2:#3a2c12;--ok:#86efac;--ok2:#12351f;--bad:#fda29b;--bad2:#42171a;--cell:#101a2b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d141f;--card:#152033;--ink:#e8edf5;--mut:#98a3b5;--line:#25324a;--nav:#0a101a;--pri:#2dd4bf;--pri2:#0f3b38;--gold:#f6ad55;--gold2:#3a2c12;--ok:#86efac;--ok2:#12351f;--bad:#fda29b;--bad2:#42171a;--cell:#101a2b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+.mono,td.n,th.n{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.app{display:flex;min-height:100vh}
+aside{width:244px;background:var(--nav);color:var(--navi);padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.brand{display:flex;gap:10px;align-items:center;padding-bottom:16px;border-bottom:1px solid #ffffff22}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#14b8a6,#b7791f);display:grid;place-items:center;font-size:20px}
+.brand b{display:block;color:#fff;font-size:15px}.brand small{font-size:11px;opacity:.75}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;font-weight:600;font-size:13px}
+nav button:hover{background:#ffffff14}nav button.on{background:var(--pri);color:#fff}
+.foot{margin-top:auto;font-size:11px;opacity:.8;border-top:1px solid #ffffff22;padding-top:12px}
+main{flex:1;min-width:0;padding:22px;max-width:1080px;margin:0 auto;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 4px}h3{font-size:14px;margin:0}
+.sub{color:var(--mut);font-size:12.5px;margin:0}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:9px;font:600 12.5px inherit;font-family:inherit}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn:hover{filter:brightness(1.07)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.hero{background:linear-gradient(120deg,var(--nav),#0f766e);color:#fff;border:0;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.hero p{margin:6px 0 0;opacity:.88;max-width:520px}.hero h2{font-size:20px}
+.best{background:#ffffff1c;border-radius:12px;padding:12px 16px;min-width:210px}.best small{opacity:.8;display:block}.best b{font-size:17px;display:block}.best span{font-size:22px;font-weight:700;color:#fcd34d}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1.2fr 1fr}.g2b{grid-template-columns:1fr 1fr}
+.kpi{display:flex;gap:12px;align-items:center}.kpi i{width:42px;height:42px;border-radius:11px;background:var(--pri2);display:grid;place-items:center;font-style:normal;font-size:20px}
+.kpi b{font-size:22px;display:block;line-height:1.1}.kpi span{font-size:12px;color:var(--mut)}
+.pill{display:inline-block;padding:3px 11px;border-radius:99px;font-weight:700;font-size:12px}
+.ok{background:var(--ok2);color:var(--ok)}.bad{background:var(--bad2);color:var(--bad)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{background:var(--cell);font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+tr:last-child td,tr:last-child th{border-bottom:0}
+td.n,th.n{text-align:right}.c{text-align:center!important}
+tr.top1 td{background:var(--gold2)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;border-bottom:1px solid var(--line);padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11px}
+.bar div{width:100%;max-width:38px;background:linear-gradient(var(--pri),#0d9488);border-radius:6px 6px 0 0}
+.bar:first-child div{background:linear-gradient(var(--gold),#d69e2e)}
+.meter{height:7px;background:var(--line);border-radius:9px;min-width:70px}.meter i{display:block;height:100%;border-radius:9px;background:var(--pri)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button{cursor:pointer;border:1px solid var(--line);background:var(--cell);color:var(--mut);border-radius:8px;padding:6px 11px;font:600 12px inherit;font-family:inherit}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px;font:12.5px "JetBrains Mono",monospace}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.stat div{background:var(--cell);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.stat small{display:block;color:var(--mut);font-size:11px}.stat b{font-size:14px}
+.formula{background:var(--cell);border-left:3px solid var(--gold);padding:10px 12px;border-radius:8px;font-size:12.5px;margin:10px 0}
+ul.l{margin:6px 0 0;padding-left:18px}ul.l li{margin:3px 0}
+.view[hidden]{display:none}
+@media(max-width:860px){.app{flex-direction:column}aside{width:100%;height:auto;position:static;padding:12px}nav{flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}.foot{display:none}.g3,.g2,.g2b{grid-template-columns:1fr}.stat{grid-template-columns:repeat(2,1fr)}main{padding:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><div class="logo">🏨</div><div><b>SIPK AHP</b><small>Sistem Pendukung Keputusan</small></div></div>
+ <nav id="nav"></nav>
+ <div class="foot">Studi kasus<br><b style="color:#fff">5 Hotel Terbaik Pekanbaru</b><br>UIN Suska Riau • 2026</div>
+</aside>
+<main>
+ <div class="top"><div><h1 id="ttl">Dashboard</h1><p class="sub">Analytic Hierarchy Process (AHP) — Thomas L. Saaty</p></div><button class="btn" id="reset">↺ Reset ke data dokumen</button></div>
+
+ <section class="view" id="v-dashboard">
+  <div class="card hero"><div><h2>Penentuan Hotel Terbaik di Kota Pekanbaru</h2><p>Memilih satu hotel terbaik dari 5 alternatif berdasarkan 6 kriteria menggunakan perbandingan berpasangan dan uji konsistensi.</p></div>
+   <div class="best"><small>Alternatif terbaik</small><b id="bestN"></b><span class="mono" id="bestS"></span></div></div>
+  <div class="grid g3">
+   <div class="card kpi"><i>📋</i><div><b>6</b><span>Kriteria penilaian</span></div></div>
+   <div class="card kpi"><i>🏨</i><div><b>5</b><span>Alternatif hotel</span></div></div>
+   <div class="card kpi"><i>✅</i><div><b class="mono" id="kCR"></b><span id="kCRl"></span></div></div>
+  </div>
+  <div class="grid g2">
+   <div class="card"><h3>Bobot Prioritas Kriteria</h3><p class="sub" id="wcap" style="margin-bottom:6px"></p><div class="bars" id="bars"></div></div>
+   <div class="card"><h3 style="margin-bottom:8px">Peringkat Alternatif</h3><div class="wrap"><table><thead><tr><th>#</th><th>Hotel</th><th class="n">Nilai</th></tr></thead><tbody id="rankD"></tbody></table></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" data-go="perbandingan">▶ Mulai Perhitungan</button><button class="btn" data-go="hasil">Detail Hasil</button></div></div>
+  </div>
+  <div class="card"><h3 style="margin-bottom:8px">Matriks Perbandingan Berpasangan Kriteria</h3><div class="wrap"><table id="dMat"></table></div></div>
+ </section>
+
+ <section class="view" id="v-alternatif" hidden>
+  <div class="card"><h2>Data Alternatif Hotel</h2><p class="sub" style="margin-bottom:10px">5 hotel hasil seleksi dari 20 hotel berbintang di Pekanbaru (metode Bayes &amp; MPE), kemudian dievaluasi dengan AHP.</p>
+  <div class="wrap"><table><thead><tr><th>Kode</th><th>Hotel</th><th class="n">Nilai Bayes</th><th class="c">Rank Bayes</th><th class="n">Nilai MPE</th><th class="c">Rank MPE</th><th class="n">Nilai AHP</th><th class="c">Rank AHP</th></tr></thead><tbody id="altB"></tbody></table></div>
+  <p class="sub" style="margin-top:10px">Hotel Grand Jatra dan The Premiere konsisten di dua peringkat teratas pada ketiga metode. Perbedaan muncul di peringkat 3–5 karena AHP memakai seluruh perbandingan berpasangan, bukan hanya nilai mentah.</p></div>
+ </section>
+
+ <section class="view" id="v-kriteria" hidden>
+  <div class="card"><h2>Kriteria Penilaian</h2><p class="sub" style="margin-bottom:10px">Enam kriteria beserta bobot prioritas hasil vektor eigen.</p>
+  <div class="wrap"><table><thead><tr><th>Kode</th><th>Kriteria</th><th class="n">Bobot</th><th>Persentase</th></tr></thead><tbody id="critB"></tbody></table></div></div>
+  <div class="grid g2b">
+   <div class="card"><h3>Kelebihan AHP</h3><ul class="l"><li><b>Unity:</b> masalah luas menjadi model fleksibel.</li><li><b>Kompleksitas:</b> pendekatan sistem dan deduktif.</li><li><b>Hierarki:</b> mengelompokkan elemen ke level berbeda.</li><li><b>Pengukuran:</b> skala dan metode prioritas.</li><li><b>Konsistensi:</b> logika penilaian diuji.</li><li><b>Sintesis &amp; trade off:</b> estimasi keseluruhan tiap alternatif.</li></ul></div>
+   <div class="card"><h3>Kelemahan AHP</h3><ul class="l"><li>Bergantung pada persepsi ahli sehingga subjektif.</li><li>Hanya model matematis tanpa uji statistik, sehingga tidak ada batas kepercayaan model.</li></ul>
+   <div class="formula"><b>Hierarki 3 level</b><br>Level 1: Tujuan → Level 2: 6 Kriteria → Level 3: 5 Alternatif</div></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-perbandingan" hidden>
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><h2>Perbandingan Berpasangan</h2><p class="sub">Pilih matriks, lalu ubah skala Saaty pada sel segitiga atas. Segitiga bawah terisi otomatis (kebalikan).</p></div><span class="pill" id="crPill"></span></div>
+   <div class="tabs" id="tabs"></div>
+   <div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:start" id="pg">
+    <div><div class="wrap"><table id="iMat"></table></div><p class="sub" id="nj" style="margin-top:8px"></p></div>
+    <div><div class="stat" id="stat"></div><div class="wrap"><table><thead><tr><th>Kode</th><th class="n">Eigen</th><th class="n">WSV</th><th class="n">CV</th></tr></thead><tbody id="det"></tbody></table></div></div>
+   </div>
+   <h3 style="margin-top:18px">Iterasi Vektor Eigen (A², A⁴, A⁸ …)</h3><p class="sub" style="margin-bottom:8px">Matriks dikuadratkan berulang, jumlah baris dinormalisasi, berhenti saat selisih maksimum &lt; 0,0001.</p>
+   <div class="wrap"><table id="iter"></table></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-hasil" hidden>
+  <div class="card"><h2>Bobot Prioritas Global &amp; Peringkat</h2><p class="sub" style="margin-bottom:10px">Nilai global = Σ (eigen alternatif pada kriteria j × bobot kriteria j).</p>
+  <div class="wrap"><table><thead id="hH"></thead><tbody id="hB"></tbody></table></div>
+  <div class="formula" id="hCR"></div></div>
+  <div class="card"><h3>Kesimpulan</h3><p id="kes" style="margin:6px 0 0"></p></div>
+ </section>
+
+ <section class="view" id="v-tentang" hidden>
+  <div class="card"><h2>Tentang Sistem &amp; Tim Penyusun</h2><p>Prototipe ini disusun dari makalah <b>Analisis Penentuan Hotel Terbaik di Kota Pekanbaru Menggunakan Metode Bayes, MPE, dan AHP</b>.</p>
+  <div class="grid g2b" style="margin-top:12px">
+   <div class="card" style="background:var(--cell)"><h3>Tim Penyusun</h3><ul class="l" style="list-style:none;padding:0"><li>1. M. Ayatillah (126050314004)</li><li>2. Daniel Alghifari (126050314014)</li><li>3. Chintya Nova Riyati (126050323995)</li></ul><p class="sub" style="margin-top:8px">Dosen Pengampu: Mustakim, ST., M.Kom<br>Program Studi Sistem Informasi, FST, UIN Sultan Syarif Kasim Riau, 2026</p></div>
+   <div class="card" style="background:var(--cell)"><h3>Skala Saaty</h3><ul class="l" style="list-style:none;padding:0"><li><b class="mono">1</b> — Sama penting</li><li><b class="mono">3</b> — Sedikit lebih penting</li><li><b class="mono">5</b> — Jelas lebih penting</li><li><b class="mono">7</b> — Sangat jelas lebih penting</li><li><b class="mono">9</b> — Mutlak lebih penting</li><li><b class="mono">CR &lt; 0,1</b> — Konsisten</li></ul></div>
+  </div></div>
+ </section>
+</main>
+</div>
+<script>
+const K=[['KMR','Kamar'],['PLY','Pelayanan'],['FSL','Fasilitas'],['LKS','Lokasi'],['HRG','Harga (terjangkau)'],['MKN','Makanan & Sarapan']];
+const H=[['H1','Grand Jatra Hotel'],['H2','The Premiere Pekanbaru'],['H3','Grand Zuri Pekanbaru'],['H4','Novotel Pekanbaru'],['H5','The Zuri Pekanbaru']];
+const BAYES=[[8.35,1],[8.30,2],[7.95,3],[7.80,4],[7.75,5]],MPE=[[72780,1],[70524,2],[41789,6],[44011,3],[43853,4]];
+const IR={3:.58,4:.9,5:1.12,6:1.24,7:1.32};
+const t=1/3,f=1/5;
+const FLAT={C:[3,3,5,7,7,1,3,5,5,3,5,5,3,3,1],KMR:[1,3,3,3,3,3,3,1,1,1],PLY:[1,3,1,3,3,1,3,t,1,3],FSL:[3,3,3,1,1,1,t,1,t,t],LKS:[t,t,1,3,1,3,5,3,5,3],HRG:[t,f,t,f,t,1,t,3,1,t],MKN:[3,3,5,5,1,3,3,3,3,1]};
+const VIEWS={dashboard:['Dashboard','📊'],alternatif:['Data Alternatif','🏨'],kriteria:['Kriteria','📋'],perbandingan:['Perbandingan AHP','⚖️'],hasil:['Hasil Perankingan','🏆'],tentang:['Tentang','ℹ️']};
+const SAATY=[[9,'9'],[7,'7'],[5,'5'],[3,'3'],[1,'1'],[1/3,'1/3'],[1/5,'1/5'],[1/7,'1/7'],[1/9,'1/9']];
+const fmt=(x,d=4)=>x.toFixed(d).replace('.',',');
+const build=(u,n)=>{const m=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i==j?1:0));let p=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){m[i][j]=u[p];m[j][i]=1/u[p++]}return m};
+const init=()=>{const o={C:build(FLAT.C,6)};K.forEach(k=>o[k[0]]=build(FLAT[k[0]],5));return o};
+let M=init(),tab='C';
+const mul=(a,b)=>a.map((r,i)=>b[0].map((_,j)=>r.reduce((s,_,k)=>s+a[i][k]*b[k][j],0)));
+function ahp(m){const n=m.length;let A=m,prev=null,its=[],w;
+ for(let k=0;k<12;k++){A=mul(A,A);const rs=A.map(r=>r.reduce((a,b)=>a+b,0)),tot=rs.reduce((a,b)=>a+b,0);w=rs.map(x=>x/tot);const d=prev?Math.max(...w.map((x,i)=>Math.abs(x-prev[i]))):null;its.push({w,d});if(d!==null&&d<1e-4)break;prev=w}
+ const wsv=m.map(r=>r.reduce((s,v,j)=>s+v*w[j],0)),cv=wsv.map((x,i)=>x/w[i]),lam=cv.reduce((a,b)=>a+b,0)/n,ci=(lam-n)/(n-1),ir=IR[n],cr=ci/ir;
+ return{w,wsv,cv,lam,ci,ir,cr,ok:cr<.1,its}}
+function calc(){const c=ahp(M.C),a={};K.forEach(k=>a[k[0]]=ahp(M[k[0]]));
+ const g=H.map((h,i)=>({id:h[0],name:h[1],i,loc:K.map(k=>a[k[0]].w[i]),tot:K.reduce((s,k,j)=>s+a[k[0]].w[i]*c.w[j],0)}));
+ const rk=[...g].sort((x,y)=>y.tot-x.tot);rk.forEach((r,i)=>r.rank=i+1);
+ const sci=K.reduce((s,k,j)=>s+c.w[j]*a[k[0]].ci,0),sir=K.reduce((s,k,j)=>s+c.w[j]*a[k[0]].ir,0);
+ return{c,a,g,rk,sci,sir,crh:(c.ci+sci)/(c.ir+sir)}}
+const $=id=>document.getElementById(id);
+function render(){const R=calc(),{c,a,rk}=R,b=rk[0];
+ $('bestN').textContent=b.name;$('bestS').textContent=fmt(b.tot);
+ $('kCR').textContent='CR = '+fmt(c.cr);$('kCRl').textContent=c.ok?'Konsisten (CR < 0,1)':'Tidak konsisten (CR ≥ 0,1)';
+ const mx=Math.max(...c.w),top=c.w.indexOf(mx);
+ $('wcap').textContent=K[top][1]+' memiliki bobot tertinggi ('+fmt(mx)+').';
+ $('bars').innerHTML=K.map((k,i)=>`<div class="bar"><span class="mono">${fmt(c.w[i],2)}</span><div style="height:${Math.max(c.w[i]/mx*100,8)}%"></div><b>${k[0]}</b></div>`).join('');
+ $('rankD').innerHTML=rk.map(r=>`<tr class="${r.rank==1?'top1':''}"><td class="mono">${r.rank}</td><td>${r.name}</td><td class="n">${fmt(r.tot)}</td></tr>`).join('');
+ $('dMat').innerHTML=`<thead><tr><th></th>${K.map(k=>`<th class="n">${k[0]}</th>`).join('')}</tr></thead><tbody>${M.C.map((r,i)=>`<tr><th>${K[i][0]}</th>${r.map(v=>`<td class="n">${fmt(v,2)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ const rkOf={};rk.forEach(r=>rkOf[r.id]=r);
+ $('altB').innerHTML=H.map((h,i)=>`<tr><td class="mono"><b>${h[0]}</b></td><td>${h[1]}</td><td class="n">${fmt(BAYES[i][0],2)}</td><td class="c">${BAYES[i][1]}</td><td class="n">${MPE[i][0].toLocaleString('id-ID')}</td><td class="c">${MPE[i][1]}</td><td class="n"><b>${fmt(rkOf[h[0]].tot)}</b></td><td class="c"><b>${rkOf[h[0]].rank}</b></td></tr>`).join('');
+ $('critB').innerHTML=K.map((k,i)=>`<tr><td class="mono"><b>${k[0]}</b></td><td>${k[1]}</td><td class="n"><b>${fmt(c.w[i])}</b></td><td><div style="display:flex;gap:8px;align-items:center"><div class="meter" style="flex:1"><i style="width:${c.w[i]/mx*100}%"></i></div><span class="mono">${fmt(c.w[i]*100,1)}%</span></div></td></tr>`).join('');
+ // perbandingan
+ const isC=tab=='C',items=isC?K:H,m=M[tab],res=isC?c:a[tab],n=items.length;
+ $('tabs').innerHTML=[['C','Kriteria 6×6'],...K.map(k=>[k[0],k[0]])].map(t=>`<button data-t="${t[0]}" class="${tab==t[0]?'on':''}">${t[1]}</button>`).join('');
+ $('crPill').className='pill '+(res.ok?'ok':'bad');$('crPill').textContent=`CR = ${fmt(res.cr)} (${res.ok?'Konsisten':'Tidak konsisten'})`;
+ const sums=items.map((_,j)=>m.reduce((s,r)=>s+r[j],0));
+ $('iMat').innerHTML=`<thead><tr><th>${isC?'Kriteria':'Alternatif'}</th>${items.map(x=>`<th class="c">${x[0]}</th>`).join('')}<th class="n">Eigen</th></tr></thead><tbody>${items.map((r,i)=>`<tr><th>${r[0]}</th>${items.map((_,j)=>i==j?`<td class="c mono" style="background:var(--cell)">1</td>`:i<j?`<td class="c"><select data-r="${i}" data-c="${j}">${SAATY.map(o=>`<option value="${o[0]}" ${Math.abs(m[i][j]-o[0])<1e-3?'selected':''}>${o[1]}</option>`).join('')}</select></td>`:`<td class="c mono" style="background:var(--cell);color:var(--mut)">${rat(m[i][j])}</td>`).join('')}<td class="n"><b>${fmt(res.w[i])}</b></td></tr>`).join('')}<tr><th>Jumlah</th>${sums.map(s=>`<td class="c mono"><b>${fmt(s,2)}</b></td>`).join('')}<td class="n"><b>1,0000</b></td></tr></tbody>`;
+ $('nj').textContent=`Jumlah penilaian: n × (n−1)/2 = ${n} × ${n-1}/2 = ${n*(n-1)/2}. Matriks ${n}×${n}, IR = ${fmt(res.ir,2)}.`;
+ $('stat').innerHTML=[['λ maks',fmt(res.lam)],['CI',fmt(res.ci)],['IR',fmt(res.ir,2)],['CR',fmt(res.cr)]].map(x=>`<div><small>${x[0]}</small><b class="mono">${x[1]}</b></div>`).join('');
+ $('det').innerHTML=items.map((x,i)=>`<tr><td><b>${x[0]}</b></td><td class="n">${fmt(res.w[i])}</td><td class="n">${fmt(res.wsv[i])}</td><td class="n">${fmt(res.cv[i])}</td></tr>`).join('');
+ $('iter').innerHTML=`<thead><tr><th>Iterasi</th><th>Matriks</th>${items.map(x=>`<th class="n">${x[0]}</th>`).join('')}<th class="n">Selisih maks</th></tr></thead><tbody>${res.its.map((s,k)=>`<tr><td>${k+1}</td><td class="mono">A^${2**(k+1)}</td>${s.w.map(v=>`<td class="n">${fmt(v)}</td>`).join('')}<td class="n">${s.d==null?'-':fmt(s.d,6)}</td></tr>`).join('')}</tbody>`;
+ // hasil
+ $('hH').innerHTML=`<tr><th>Peringkat</th><th>Alternatif</th>${K.map(k=>`<th class="n">${k[0]}</th>`).join('')}<th class="n">Nilai Global</th></tr><tr><th></th><th>Bobot kriteria</th>${c.w.map(v=>`<th class="n">${fmt(v)}</th>`).join('')}<th></th></tr>`;
+ $('hB').innerHTML=rk.map(r=>`<tr class="${r.rank==1?'top1':''}"><td class="mono"><b>#${r.rank}</b></td><td><b>${r.name}</b> (${r.id})</td>${r.loc.map(v=>`<td class="n">${fmt(v)}</td>`).join('')}<td class="n"><b>${fmt(r.tot)}</b></td></tr>`).join('');
+ $('hCR').innerHTML=`<b>Konsistensi hierarki:</b> CR = (CI kriteria + Σ bobot × CI alternatif) / (IR kriteria + Σ bobot × IR alternatif) = (${fmt(c.ci)} + ${fmt(R.sci)}) / (${fmt(c.ir,2)} + ${fmt(R.sir,2)}) = <b>${fmt(R.crh)}</b> <span class="pill ${R.crh<.1?'ok':'bad'}">${R.crh<.1?'< 0,1 — hasil dapat diterima':'≥ 0,1 — perlu revisi'}</span>`;
+ $('kes').innerHTML=`Berdasarkan perhitungan AHP, peringkat terbaik adalah ${rk.map(r=>`${r.rank}. ${r.name} (${fmt(r.tot)})`).join(', ')}. <b>${b.name}</b> menjadi alternatif terbaik, dengan kriteria <b>${K[top][1]}</b> (bobot ${fmt(mx)}) sebagai yang paling berpengaruh.`}
+function rat(v){if(Math.abs(v-1)<.001)return'1';return v>1?String(Math.round(v)):'1/'+Math.round(1/v)}
+function show(v){if(!VIEWS[v])v='dashboard';$('ttl').textContent=VIEWS[v][0];document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!='v-'+v);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==v))}
+$('nav').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-go="${k}"><span>${v[1]}</span>${v[0]}</button>`).join('');
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;show(g.dataset.go)}const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;render()}});
+document.addEventListener('change',e=>{const s=e.target;if(s.tagName=='SELECT'){const r=+s.dataset.r,c=+s.dataset.c,v=parseFloat(s.value);M[tab][r][c]=v;M[tab][c][r]=1/v;render()}});
+$('reset').onclick=()=>{M=init();render()};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+render();show(location.hash.slice(1));
+</script>
+</body>
+</html>
